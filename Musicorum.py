@@ -25,14 +25,14 @@ def index():
     #get the cached tokens if they exist
     token_info = sp_oauth.get_cached_token()
     if token_info:
-        print "Found cached token!"
+        print("Found cached token!")
         access_token = token_info['access_token']
         refresh_token = token_info['refresh_token']
     else:
         url = request.url
         code = sp_oauth.parse_response_code(url)
         if code:
-            print "Found Spotify auth code in Request URL! Trying to get valid access token..."
+            print("Found Spotify auth code in Request URL! Trying to get valid access token...")
             token_info = sp_oauth.get_access_token(code)
             access_token = token_info['access_token']
             refresh_token = token_info['refresh_token']
@@ -47,7 +47,7 @@ def index():
             except:
                 #if exception rises that means that the access token has expired, if that is the case, then go ahead and get a new access token with the fresh token
                 body_params = {'grant_type' : refresh_token}
-                response=requests.post(url, data=body_params, auth = (client_id, client_secret))
+                response=requests.post(url, data=body_params, auth = (SPOTIPY_CLIENT_ID, SPOTIPY_CLIENT_SECRET))
                 r= response.json()
                 tokens = r['access_token']
                 access_token = r['access_token']
@@ -61,7 +61,7 @@ def changeBackground(token):
         results = requests.get('https://api.spotify.com/v1/me/player/currently-playing', headers={'Authorization':'Bearer ' + token})
         r = results.json()
         image = r['item']['album']['images'][0]['url']
-        urllib.urlretrieve(image, "current.jpg")
+        urllib.request.urlretrieve(image, "current.jpg")
         #gets the current directory
         cwd = os.getcwd()
         #adds the image to the current directory
